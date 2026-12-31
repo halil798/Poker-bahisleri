@@ -13,6 +13,14 @@ button,input,select,textarea{font:inherit;padding:9px;border-radius:8px;border:0
 <a href="index.html">← Poker</a><div id="app"></div><div id="ov"></div>
 <script>
 const BUILT={
+'Yemekler':'🥟Mantı,🌯Dürüm,🍕Pizza,🍔Hamburger,🍣Suşi,🍝Makarna,🍚Pilav,🫘Kuru Fasulye,🍲Mercimek Çorbası,🥘Güveç,🍢Şiş Kebap,🧆İçli Köfte,🫓Lahmacun,🛶Pide,🥯Simit,🥐Poğaça,🥧Börek,🍮Sütlaç,🍯Baklava,🧀Künefe,🍦Dondurma,🎂Pasta,🍪Kurabiye,🍩Lokma,🥞Krep,🍳Menemen,🍟Patates Kızartması,🥗Salata,🫑Dolma,🍃Sarma,🍆Karnıyarık,🥪Tost,🌭Sosisli,🦪Midye Dolma,🥙Döner,🥣Kısır',
+'Taşıtlar':'🚗Otomobil,🚕Taksi,🚌Otobüs,🚎Troleybüs,🚐Minibüs,🚑Ambulans,🚒İtfaiye Aracı,🚓Polis Aracı,🚚Kamyon,🚛Tır,🚜Traktör,🏎️Yarış Arabası,🏍️Motosiklet,🛵Motorlu Scooter,🚲Bisiklet,🛴Trotinet,🛺Tuk Tuk,🚂Buharlı Tren,🚄Hızlı Tren,🚇Metro,🚊Tramvay,🚡Teleferik,✈️Uçak,🚁Helikopter,🚀Roket,🎈Sıcak Hava Balonu,🪂Paraşüt,🛩️Planör,⛵Yelkenli,🚤Sürat Teknesi,🚢Gemi,⛴️Vapur,🛶Kano,🌊Denizaltı,🛷Kızak,🏗️Vinç',
+'Sporlar':'⚽Futbol,🏀Basketbol,🏐Voleybol,🎾Tenis,🏓Masa Tenisi,🏸Badminton,🤾Hentbol,⚾Beyzbol,🏈Amerikan Futbolu,🏉Ragbi,🏑Çim Hokeyi,🏒Buz Hokeyi,⛳Golf,🎳Bovling,🎱Bilardo,🥊Boks,🤼Güreş,🥋Judo,🦶Tekvando,🤺Eskrim,🏹Okçuluk,🎯Dart,🏊Yüzme,🤽Su Topu,🏄Sörf,🚣Kürek,🤿Dalış,⛷️Kayak,🏂Snowboard,⛸️Buz Pateni,🚴Bisiklet Yarışı,🏃Koşu,🏋️Halter,🤸Jimnastik,🧗Tırmanış,🏇Binicilik',
+'Eski Çizgi Filmler':'Tom ve Jerry,Şirinler,Heidi,Taş Devri,Jetgiller,Arı Maya,Şeker Kız Candy,Red Kit,Temel Reis,Pembe Panter,Scooby-Doo,Voltran,He-Man,She-Ra,Transformers,Ninja Kaplumbağalar,Ayı Yogi,Vak Vak Amca,Road Runner,Looney Tunes,Alaaddin,Tsubasa,Sailor Moon,Pokemon,Dragon Ball,Casper,Gargamel ve Azman,Susam Sokağı,Clementine,Ayı Kardeşler,Nils ve Uçan Kaz,Şimşek Kediler,Kaptan Mağara Adamı,Müfettiş Gadget,Güçlü Kızlar,Johnny Bravo',
+'Çizgi Film Karakterleri':'Temel Reis,Safinaz,Red Kit,Düldül,Daltonlar,Rintintin,Şirine,Gargamel,Şirin Baba,Fred Çakmaktaş,Barni Moloztaş,Pikachu,Goku,Bugs Bunny,Daffy Duck,Tweety,Silvester,Tazmanya Canavarı,Scooby-Doo,Shaggy,Mickey Mouse,Donald Duck,Goofy,Winnie the Pooh,SüngerBob,Patrick,Garfield,Snoopy,Shrek,Eşek,Elsa,Simba,Nemo,Pepee,Keloğlan,Niloya',
+'Meyve ve Sebzeler':'🍎Elma,🍐Armut,🍊Portakal,🍋Limon,🍌Muz,🍉Karpuz,🍈Kavun,🍇Üzüm,🍓Çilek,🫐Yaban Mersini,🍒Kiraz,🍑Şeftali,🥭Mango,🍍Ananas,🥥Hindistan Cevizi,🥝Kivi,🟣İncir,🔴Nar,🍅Domates,🥒Salatalık,🍆Patlıcan,🥑Avokado,🥦Brokoli,🥬Marul,🌶️Acı Biber,🫑Dolmalık Biber,🌽Mısır,🥕Havuç,🥔Patates,🧅Soğan,🧄Sarımsak,🫛Bezelye,🎃Balkabağı,🍄Mantar,🌿Ispanak,🥗Lahana',
+'Bitkiler':'🌹Gül,🌷Lale,🌼Papatya,🌻Ayçiçeği,🌸Orkide,💜Menekşe,💐Karanfil,🪻Lavanta,🌺Ortanca,🪷Nilüfer,🌵Kaktüs,🪴Aloe Vera,🌿Nane,🌱Fesleğen,🍃Kekik,🌲Çam,🌳Meşe,🌴Palmiye,🫒Zeytin Ağacı,🍁Çınar,🎋Bambu,🌾Buğday,🍀Yonca,🥀Sümbül,🏵️Kasımpatı,🟡Mimoza,🔴Gelincik,⚪Yasemin,🤍Zambak,🟢Sarmaşık,🌫️Yosun,☘️Maydanoz,🍂Eğrelti Otu,🎄Köknar,🪵Kavak,💧Söğüt',
+'Sinema':'🎥Kamera,📽️Projeksiyon,🎭Oyuncu,🖼️Perde,🎬Klaket,🎞️Film Şeridi,📝Senaryo,📣Yönetmen,💰Yapımcı,✂️Kurgu,🎤Dublaj,💬Altyazı,🤸Dublör,👥Figüran,⭐Başrol,👗Kostüm,💄Makyaj,🏠Dekor,💡Işık,🎙️Mikrofon,🎵Film Müziği,💥Özel Efekt,🟩Yeşil Perde,📼Fragman,🪧Afiş,🎟️Bilet,🍿Patlamış Mısır,💺Koltuk,🏛️Sinema Salonu,🏆Ödül,🟥Kırmızı Halı,👏Gala,🔍Yakın Çekim,⏪Ağır Çekim,🗣️Replik,🎦Sahne',
 'Hayvanlar':'🦁Aslan,🐯Kaplan,🐘Fil,🦒Zürafa,🦓Zebra,🐵Maymun,🐻Ayı,🐼Panda,🐨Koala,🐺Kurt,🦊Tilki,🐶Köpek,🐱Kedi,🐴At,🐮İnek,🐷Domuz,🐑Koyun,🐐Keçi,🐪Deve,🦘Kanguru,🐰Tavşan,🐭Fare,🐿️Sincap,🦔Kirpi,🐸Kurbağa,🐢Kaplumbağa,🐍Yılan,🐊Timsah,🐬Yunus,🐳Balina,🦈Köpekbalığı,🐙Ahtapot,🦅Kartal,🦉Baykuş,🐧Penguen,🦜Papağan',
 'Meslekler':'👨‍⚕️Doktor,💉Hemşire,🦷Dişçi,💊Eczacı,🐾Veteriner,👩‍🏫Öğretmen,⚖️Hakim,💼Avukat,👮Polis,🚒İtfaiyeci,🪖Asker,✈️Pilot,🧳Hostes,⚓Kaptan,🚕Şoför,👨‍🚀Astronot,👨‍🍳Aşçı,🍽️Garson,🥖Fırıncı,🥩Kasap,👨‍🌾Çiftçi,🎣Balıkçı,✂️Berber,🧵Terzi,🔨Marangoz,🔧Tamirci,⚡Elektrikçi,🚰Tesisatçı,📐Mimar,🏗️Mühendis,💻Yazılımcı,📰Gazeteci,📷Fotoğrafçı,🎨Ressam,🎤Şarkıcı,🎭Oyuncu',
 'Eşyalar':'🪑Sandalye,🛏️Yatak,🛋️Koltuk,🚪Kapı,🪟Pencere,🪞Ayna,🕰️Saat,📺Televizyon,📱Telefon,💻Bilgisayar,📷Kamera,🎧Kulaklık,💡Ampul,🕯️Mum,🔑Anahtar,🔒Kilit,🔨Çekiç,🪛Tornavida,✂️Makas,🔪Bıçak,🍴Çatal,🥄Kaşık,☕Fincan,🍳Tava,🧹Süpürge,🧽Sünger,🧼Sabun,🪥Diş Fırçası,☂️Şemsiye,👓Gözlük,🎒Çanta,👟Ayakkabı,🎩Şapka,📖Kitap,✏️Kalem,⚽Top',
@@ -39,9 +47,11 @@ const SND={kapat:()=>{h(1500,.09);n(180,.07,.08,'triangle',.4)},ac:()=>h(3200,.1
 /* oyun */
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const active=p=>p.st==='';
+// bütün desteler (hazır + eklenen), aynı kelime bir kez
+const allCards=()=>[...new Map([...Object.values(BUILT).flatMap(parse),...Object.values(custom).flat()].map(c=>[c[0].toLocaleLowerCase('tr'),c])).values()];
 function nextTurn(){const c=S.players.length;for(let k=1;k<=c;k++){const j=(S.turn+k)%c;if(active(S.players[j])){S.turn=j;return}}S.on=false}
 function startRound(name,cards){
- const pool=mix(cards).slice(0,36),secret=mix(pool.map((_,i)=>i));
+ const pool=cards,secret=mix(pool.map((_,i)=>i));
  S.deck={name,cards:pool};S.round++;S.rank=0;S.on=true;S.reveal=null;
  S.players.forEach((p,i)=>{p.card=secret[i];p.st='';p.pts=0;p.board=mix([p.card,...mix(pool.map((_,j)=>j).filter(j=>j!==p.card)).slice(0,23)])});
  S.turn=(S.round-1)%S.players.length;
@@ -101,7 +111,7 @@ function game(){
    out+='<div class="grid">'+p.board.map(i=>`<button class="k ${off.includes(i)?'off':''}" data-a="card" data-v="${i}">${face(S.deck.cards[i])}</button>`).join('')+'</div>'}
   else out+='<div class="c">Sonraki turda oyuna gireceksin.</div>';
  }
- if(host){const names=[...Object.keys(BUILT),...Object.keys(custom)];
+ if(host){const names=['Karışık',...Object.keys(BUILT),...Object.keys(custom)];
   out+=`<div class="c">${S.on?btn('finish','Turu bitir'):`<select id="deck">${names.map(x=>`<option ${x===deckSel?'selected':''}>${esc(x)}</option>`).join('')}</select>${btn('start','Turu başlat')}`}<br>${btn('reset','Puanları sıfırla')}${btn('close','Odayı kapat')}</div>`}
  out+=`<details class="c" ${$('dk')&&$('dk').open?'open':''} id="dk"><summary>Kendi desteni ekle</summary><input id="dname" placeholder="Deste adı"><textarea id="dcards" placeholder="Her satıra bir kelime (en az 24)"></textarea>${btn('save','Desteyi kaydet')}</details>`;
  return out+`<div class="c">${btn('leave','Odadan çık')}</div>`;
@@ -138,6 +148,7 @@ document.addEventListener('click',e=>{
   if(guess){if(!confirm('Tahminin: '+S.deck.cards[i][0]+'?'))return;guess=false;return tx(()=>same()&&S.players[S.turn].id===me?doGuess(i):'Sıra değişti')}
   const had=off.includes(i);off=had?off.filter(x=>x!==i):[...off,i];store('off'+offKey,JSON.stringify(off));had?SND.ac():SND.kapat();return render()}
  if(a==='pass'){guess=false;return tx(()=>{if(same())nextTurn()})}
+ if(a==='start'&&deckSel==='Karışık')return loadDecks().then(()=>tx(()=>{if(!S.on)startRound(deckSel,allCards())}));
  if(a==='start'){const cards=BUILT[deckSel]?parse(BUILT[deckSel]):custom[deckSel];if(!cards)return;return tx(()=>{if(!S.on)startRound(deckSel,cards)})}
  if(a==='finish')return tx(()=>{S.on=false});
  if(a==='reset'){if(!confirm('Puanlar sıfırlansın mı?'))return;return tx(()=>{S.players.forEach(p=>p.score=0)})}
@@ -146,7 +157,7 @@ document.addEventListener('click',e=>{
  if(a==='leave'){if(!confirm('Odadan çıkılsın mı?'))return;if(S.players.length===1)return fetch(url(),{method:'DELETE'}).then(()=>{if(S)exit()});
   return tx(()=>remove(me)).then(()=>{if(S&&!P(me))exit()})}
  if(a==='save'){const name=$('dname').value.trim(),words=[...new Set($('dcards').value.split('\n').map(x=>x.trim()).filter(Boolean))];
-  if(!name||BUILT[name]||words.length<24)return alert('Yeni bir ad ve en az 24 farklı kelime yaz');
+  if(!name||name==='Karışık'||BUILT[name]||words.length<24)return alert('Yeni bir ad ve en az 24 farklı kelime yaz');
   const d={name,cards:words.map(w=>[w,''])};
   fetch(db+'/rooms/_desteler.json',{method:'POST',body:JSON.stringify(JSON.stringify(d))}).then(r=>{if(!r.ok)throw 0;custom[name]=d.cards;deckSel=name;$('dname').value=$('dcards').value='';render();alert('Deste kaydedildi')}).catch(()=>alert('Kaydedilemedi'))}
 });
