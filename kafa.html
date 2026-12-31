@@ -1,0 +1,155 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kafamda Ne Var</title>
+<style>:root{color-scheme:dark}body{margin:0;background:#14213d;color:#fff;font:15px system-ui;padding:8px 8px 40px}a{color:#f2c14e}
+button,input,select,textarea{font:inherit;padding:9px;border-radius:8px;border:0;margin:3px;max-width:100%}button{background:#f2c14e;color:#111;font-weight:600}input,select,textarea{background:#fff;color:#111}textarea{width:94%;height:9em}
+.c{background:#ffffff18;border-radius:12px;padding:8px;margin:8px 0;text-align:center}
+.masa{position:relative;height:430px}.felt{position:absolute;inset:13% 18%;border-radius:50%;background:#1f6f54;border:10px solid #6b3f1d}
+.orta{position:absolute;left:30%;right:30%;top:42%;text-align:center}
+.seat{position:absolute;transform:translate(-50%,-50%);width:88px;margin:0;padding:3px;background:#1c1c1c;color:#fff;border:2px solid #777;font-size:12px}.seat.turn{border-color:#f2c14e;box-shadow:0 0 12px 4px #f2c14e}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.k{margin:0;background:#fff;color:#111;min-height:62px;padding:2px;font-size:11px;overflow:hidden}.k.off{opacity:.18}
+.e{display:block;font-size:24px;line-height:28px}.sw{display:block;width:30px;height:24px;margin:2px auto;border-radius:5px;border:1px solid #999}
+#ov{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;font-size:20px;text-align:center}
+.flip{width:170px;height:230px;position:relative;transform-style:preserve-3d;transition:transform .8s;margin:16px}.flip.acik{transform:rotateY(180deg)}
+.flip div{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#8b1e3f;border:5px solid #fff;font-size:60px}.flip .on{transform:rotateY(180deg);background:#fff;color:#111;font-size:24px}.on .e{font-size:80px;line-height:96px}.on .sw{width:110px;height:100px}</style></head><body>
+<a href="index.html">← Poker</a><div id="app"></div><div id="ov"></div>
+<script>
+const BUILT={
+'Hayvanlar':'🦁Aslan,🐯Kaplan,🐘Fil,🦒Zürafa,🦓Zebra,🐵Maymun,🐻Ayı,🐼Panda,🐨Koala,🐺Kurt,🦊Tilki,🐶Köpek,🐱Kedi,🐴At,🐮İnek,🐷Domuz,🐑Koyun,🐐Keçi,🐪Deve,🦘Kanguru,🐰Tavşan,🐭Fare,🐿️Sincap,🦔Kirpi,🐸Kurbağa,🐢Kaplumbağa,🐍Yılan,🐊Timsah,🐬Yunus,🐳Balina,🦈Köpekbalığı,🐙Ahtapot,🦅Kartal,🦉Baykuş,🐧Penguen,🦜Papağan',
+'Meslekler':'👨‍⚕️Doktor,💉Hemşire,🦷Dişçi,💊Eczacı,🐾Veteriner,👩‍🏫Öğretmen,⚖️Hakim,💼Avukat,👮Polis,🚒İtfaiyeci,🪖Asker,✈️Pilot,🧳Hostes,⚓Kaptan,🚕Şoför,👨‍🚀Astronot,👨‍🍳Aşçı,🍽️Garson,🥖Fırıncı,🥩Kasap,👨‍🌾Çiftçi,🎣Balıkçı,✂️Berber,🧵Terzi,🔨Marangoz,🔧Tamirci,⚡Elektrikçi,🚰Tesisatçı,📐Mimar,🏗️Mühendis,💻Yazılımcı,📰Gazeteci,📷Fotoğrafçı,🎨Ressam,🎤Şarkıcı,🎭Oyuncu',
+'Eşyalar':'🪑Sandalye,🛏️Yatak,🛋️Koltuk,🚪Kapı,🪟Pencere,🪞Ayna,🕰️Saat,📺Televizyon,📱Telefon,💻Bilgisayar,📷Kamera,🎧Kulaklık,💡Ampul,🕯️Mum,🔑Anahtar,🔒Kilit,🔨Çekiç,🪛Tornavida,✂️Makas,🔪Bıçak,🍴Çatal,🥄Kaşık,☕Fincan,🍳Tava,🧹Süpürge,🧽Sünger,🧼Sabun,🪥Diş Fırçası,☂️Şemsiye,👓Gözlük,🎒Çanta,👟Ayakkabı,🎩Şapka,📖Kitap,✏️Kalem,⚽Top',
+'Renkler':'#e53935Kırmızı,#8e0000Bordo,#ff1744Al,#ff7043Mercan,#fa8072Somon,#ff9800Turuncu,#ffb74dKayısı,#ffcba4Şeftali,#ffeb3bSarı,#fff59dLimon,#ffc107Hardal,#d4af37Altın,#4caf50Yeşil,#1b5e20Koyu Yeşil,#aeea00Fıstık,#808000Zeytin,#98ff98Nane,#009688Zümrüt,#40e0d0Turkuaz,#00bcd4Camgöbeği,#87ceebGök Mavisi,#2196f3Mavi,#0d47a1Lacivert,#4b0082Çivit,#9c27b0Mor,#b39ddbLila,#e6e6faLavanta,#ff00ffEflatun,#e91e63Fuşya,#f8bbd0Pembe,#795548Kahverengi,#d2b48cTaba,#f5f5dcBej,#ffffffBeyaz,#9e9e9eGri,#000000Siyah'};
+const parse=s=>s.split(',').map(x=>{const m=x.match(/^(#[0-9a-f]{6}|[^\p{L}]*)(.*)$/u);return[m[2],m[1]]});
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
+const hash=new URLSearchParams(location.hash.slice(1));
+let db=hash.get('db')||store('db')||'',room=hash.get('oda')||store('koda')||'';
+const me=store('pid')||Math.random().toString(36).slice(2,9);store('pid',me);
+let S=null,es=null,busy=false,guess=false,pick=null,custom={},deckSel='Hayvanlar',seen=null,lastTurn=null,off=[],offKey='';
+const url=()=>db+'/rooms/K'+room+'.json';
+const P=id=>S.players.find(p=>p.id===id);
+/* ses */
+let ac;
+const unlock=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+function n(f,d=0,len=.15,type='sine',v=.3,to){if(!ac)return;const t=ac.currentTime+d,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);
+ g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len+.02)}
+function h(f,len=.08){if(!ac)return;const b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/a.length);
+ const s=ac.createBufferSource(),q=ac.createBiquadFilter();s.buffer=b;q.type='bandpass';q.frequency.value=f;s.connect(q);q.connect(ac.destination);s.start()}
+const SND={kapat:()=>{h(1500,.09);n(180,.07,.08,'triangle',.4)},ac:()=>h(3200,.14),tur:()=>{n(660,0,.1);n(880,.1,.18)},
+ dogru:()=>{n(1047,0,.5);n(1319,.12,.7);n(1568,.24,.9)},yanlis:()=>[392,370,349,294].forEach((f,i)=>n(f,i*.28,i<3?.25:.7,'triangle',.35,i<3?null:250)),
+ gerilim:()=>{for(let i=0;i<12;i++)n(700+i*60,i*.25,.06,'square',.12);n(110,0,3,'sawtooth',.1,330)}};
+/* oyun */
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const active=p=>p.st==='';
+function nextTurn(){const c=S.players.length;for(let k=1;k<=c;k++){const j=(S.turn+k)%c;if(active(S.players[j])){S.turn=j;return}}S.on=false}
+function startRound(name,cards){
+ const pool=mix(cards).slice(0,36),secret=mix(pool.map((_,i)=>i));
+ S.deck={name,cards:pool};S.round++;S.rank=0;S.on=true;S.reveal=null;
+ S.players.forEach((p,i)=>{p.card=secret[i];p.st='';p.pts=0;p.board=mix([p.card,...mix(pool.map((_,j)=>j).filter(j=>j!==p.card)).slice(0,23)])});
+ S.turn=(S.round-1)%S.players.length;
+}
+function doGuess(g){
+ const p=S.players[S.turn],ok=g===p.card;
+ p.st=ok?'ok':'no';p.pts=ok?10-S.rank++:0;p.score+=p.pts;
+ S.reveal={seq:Date.now(),id:p.id,g,ok,pts:p.pts,card:S.deck.cards[p.card],said:S.deck.cards[g][0]};
+ nextTurn();
+}
+/* bağlantı */
+async function tx(fn){
+ if(busy)return;busy=true;
+ try{for(let i=0;i<5;i++){
+  const r=await fetch(url(),{headers:{'X-Firebase-ETag':'true'}});if(!r.ok)throw Error('kod '+r.status);
+  const tag=r.headers.get('ETag'),v=await r.json();if(!v){exit('Oda bulunamadı');break}
+  S=JSON.parse(v);const err=fn();if(err){alert(err);S=JSON.parse(v);break}
+  const w=await fetch(url(),{method:'PUT',headers:{'if-match':tag},body:JSON.stringify(JSON.stringify(S))});
+  if(w.ok)break;S=JSON.parse(v);
+ }}catch(e){alert('Bağlantı hatası: '+e.message)}
+ busy=false;if(S)update();else render();
+}
+function listen(){if(es)es.close();es=new EventSource(url());
+ es.addEventListener('put',e=>{const d=JSON.parse(e.data);if(d.path!=='/')return;if(d.data){S=JSON.parse(d.data);update()}else exit('Oda kapatıldı')})}
+function exit(msg){if(es)es.close();es=null;S=null;room='';seen=lastTurn=null;store('koda','');history.replaceState(null,'',location.pathname);render();if(msg)alert(msg)}
+async function loadDecks(){try{const v=await(await fetch(db+'/rooms/_desteler.json')).json();custom={};Object.values(v||{}).forEach(s=>{const d=JSON.parse(s);custom[d.name]=d.cards});render()}catch(e){}}
+function update(){
+ const r=S.reveal,seq=r?r.seq:0,turn=S.round+':'+S.turn;
+ const fresh=seen!==null&&seq&&seq!==seen;
+ if(fresh)show(r);else if(lastTurn!==null&&turn!==lastTurn&&S.on)SND.tur();
+ seen=seq;lastTurn=turn;render();
+}
+const face=c=>(c[1][0]==='#'?`<span class="sw" style="background:${esc(c[1])}"></span>`:c[1]?`<span class="e">${esc(c[1])}</span>`:'')+esc(c[0]);
+let t1,t2;
+function show(r){
+ const q=P(r.id),o=$('ov');clearTimeout(t1);clearTimeout(t2);
+ o.style.display='flex';o.innerHTML=`<div><b>${esc(q?q.name:'')}</b> tahmin etti:<br>${esc(r.said)}</div><div class="flip"><div>?</div><div class="on">${face(r.card)}</div></div><div id="son">…</div>`;
+ SND.gerilim();
+ t1=setTimeout(()=>{o.querySelector('.flip').classList.add('acik');$('son').textContent=r.ok?'✅ Doğru! +'+r.pts:'❌ Yanlış! 0 puan';r.ok?SND.dogru():SND.yanlis();
+  t2=setTimeout(()=>o.style.display='none',3000)},3000);
+}
+/* ekran */
+const btn=(a,l,v='')=>`<button data-a="${a}" data-v="${esc(v)}">${l}</button>`;
+function lobby(){return `<div class="c"><h2>Kafamda Ne Var</h2><input id="name" placeholder="Adın"><input id="db" placeholder="Firebase adresi" value="${esc(db)}"></div>
+<div class="c"><input id="code" placeholder="Oda kodu" value="${esc(room)}">${btn('join','Odaya gir')}<br>${btn('create','Yeni oda kur')}</div>`}
+function game(){
+ const c=S.players.length,my=S.players.findIndex(p=>p.id===me),p=S.players[my],host=S.host===me,cur=S.players[S.turn];
+ let out=`<div class="c">Oda <b>${room}</b> · Tur ${S.round}${S.deck?' · '+esc(S.deck.name):''} ${btn('invite','Davet linki')}</div><div class="masa"><div class="felt"></div><div class="orta">${S.on?'Sıra<br><b>'+esc(cur.name)+'</b>':S.round?'Tur bitti':'Bekleniyor'}</div>`;
+ S.players.forEach((q,i)=>{const a=Math.PI/2+((i-my+c)%c)*2*Math.PI/c,has=S.deck&&q.card!=null;
+  const shown=has?(q.id===me&&active(q)&&S.on?'<span class="e">❓</span>':face(S.deck.cards[q.card])):'';
+  out+=`<button class="seat ${S.on&&i===S.turn?'turn':''}" data-a="seat" data-v="${q.id}" style="left:${50+36*Math.cos(a)}%;top:${50+39*Math.sin(a)}%">${shown}<br><b>${esc(q.name.slice(0,9))}</b><br>${q.score} puan ${q.st==='ok'?'✅':q.st==='no'?'❌':''}</button>`});
+ out+='</div>';
+ if(host&&pick&&pick!==me&&P(pick))out+=`<div class="c">${btn('kick','At: '+esc(P(pick).name),pick)}</div>`;
+ if(S.on){
+  if(S.turn===my||host)out+=`<div class="c">${S.turn===my?btn('guess',guess?'Vazgeç':'Tahmin et'):''}${btn('pass','Turu geç')}${guess?'<br><b>Tahmin ettiğin karta dokun</b>':''}</div>`;
+  if(p.card!=null){const key=room+':'+S.round;if(key!==offKey){offKey=key;try{off=JSON.parse(store('off'+key))||[]}catch(e){off=[]}}
+   out+='<div class="grid">'+p.board.map(i=>`<button class="k ${off.includes(i)?'off':''}" data-a="card" data-v="${i}">${face(S.deck.cards[i])}</button>`).join('')+'</div>'}
+  else out+='<div class="c">Sonraki turda oyuna gireceksin.</div>';
+ }
+ if(host){const names=[...Object.keys(BUILT),...Object.keys(custom)];
+  out+=`<div class="c">${S.on?btn('finish','Turu bitir'):`<select id="deck">${names.map(x=>`<option ${x===deckSel?'selected':''}>${esc(x)}</option>`).join('')}</select>${btn('start','Turu başlat')}`}<br>${btn('reset','Puanları sıfırla')}${btn('close','Odayı kapat')}</div>`}
+ out+=`<details class="c" ${$('dk')&&$('dk').open?'open':''} id="dk"><summary>Kendi desteni ekle</summary><input id="dname" placeholder="Deste adı"><textarea id="dcards" placeholder="Her satıra bir kelime (en az 24)"></textarea>${btn('save','Desteyi kaydet')}</details>`;
+ return out+`<div class="c">${btn('leave','Odadan çık')}</div>`;
+}
+function render(){
+ const keep={},f=document.activeElement&&document.activeElement.id;
+ document.querySelectorAll('#app input,#app textarea').forEach(e=>{if(e.value!==e.defaultValue)keep[e.id]=e.value});
+ $('app').innerHTML=S&&P(me)?game():lobby();
+ for(const k in keep)if($(k))$(k).value=keep[k];
+ if(f&&$(f))$(f).focus();
+}
+async function enter(create){
+ const name=$('name').value.trim();db=$('db').value.trim().replace(/\/+$/,'');
+ if(!name||!db.startsWith('https://'))return alert('Adını ve veritabanı adresini yaz');
+ store('db',db);room=create?String(Math.floor(1000+Math.random()*9000)):$('code').value.trim();store('koda',room);
+ const np={id:me,name,score:0,pts:0,st:'wait',card:null,board:[]};
+ if(create){S={host:me,players:[np],round:0,on:false,turn:0,rank:0,deck:null,reveal:null};
+  const w=await fetch(url(),{method:'PUT',body:JSON.stringify(JSON.stringify(S))}).catch(()=>({}));
+  if(!w.ok){S=null;return alert('Oda kurulamadı')}}
+ else await tx(()=>{if(P(me))return;if(S.players.length>=8)return 'Masa dolu';S.players.push(np)});
+ if(S){listen();loadDecks();render()}
+}
+function remove(id){const i=S.players.findIndex(p=>p.id===id);if(i<0)return;const was=i===S.turn;S.players.splice(i,1);
+ if(i<=S.turn)S.turn--;if(S.host===id&&S.players.length)S.host=S.players[0].id;if(S.on&&(was||!S.players.some(active)))nextTurn()}
+document.addEventListener('change',e=>{if(e.target.id==='deck')deckSel=e.target.value});
+document.addEventListener('click',e=>{
+ unlock();const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==='join'||a==='create')return enter(a==='create');
+ if(a==='invite'){const l=location.href.split('#')[0]+'#db='+encodeURIComponent(db)+'&oda='+room;return navigator.share?navigator.share({url:l}).catch(()=>{}):prompt('Linki kopyala',l)}
+ if(a==='seat'){pick=v;return render()}
+ if(a==='guess'){guess=!guess;return render()}
+ const round=S.round,turn=S.turn,same=()=>S.on&&S.round===round&&S.turn===turn;
+ if(a==='card'){const i=+v;
+  if(guess){if(!confirm('Tahminin: '+S.deck.cards[i][0]+'?'))return;guess=false;return tx(()=>same()&&S.players[S.turn].id===me?doGuess(i):'Sıra değişti')}
+  const had=off.includes(i);off=had?off.filter(x=>x!==i):[...off,i];store('off'+offKey,JSON.stringify(off));had?SND.ac():SND.kapat();return render()}
+ if(a==='pass'){guess=false;return tx(()=>{if(same())nextTurn()})}
+ if(a==='start'){const cards=BUILT[deckSel]?parse(BUILT[deckSel]):custom[deckSel];if(!cards)return;return tx(()=>{if(!S.on)startRound(deckSel,cards)})}
+ if(a==='finish')return tx(()=>{S.on=false});
+ if(a==='reset'){if(!confirm('Puanlar sıfırlansın mı?'))return;return tx(()=>{S.players.forEach(p=>p.score=0)})}
+ if(a==='kick'){pick=null;return tx(()=>remove(v))}
+ if(a==='close'){if(!confirm('Oda kapatılsın mı?'))return;return fetch(url(),{method:'DELETE'}).then(()=>{if(S)exit('Oda kapatıldı')})}
+ if(a==='leave'){if(!confirm('Odadan çıkılsın mı?'))return;if(S.players.length===1)return fetch(url(),{method:'DELETE'}).then(()=>{if(S)exit()});
+  return tx(()=>remove(me)).then(()=>{if(S&&!P(me))exit()})}
+ if(a==='save'){const name=$('dname').value.trim(),words=[...new Set($('dcards').value.split('\n').map(x=>x.trim()).filter(Boolean))];
+  if(!name||BUILT[name]||words.length<24)return alert('Yeni bir ad ve en az 24 farklı kelime yaz');
+  const d={name,cards:words.map(w=>[w,''])};
+  fetch(db+'/rooms/_desteler.json',{method:'POST',body:JSON.stringify(JSON.stringify(d))}).then(r=>{if(!r.ok)throw 0;custom[name]=d.cards;deckSel=name;$('dname').value=$('dcards').value='';render();alert('Deste kaydedildi')}).catch(()=>alert('Kaydedilemedi'))}
+});
+render();
+if(db&&room&&store('koda')===room)fetch(url()).then(r=>r.json()).then(v=>{if(v){S=JSON.parse(v);if(P(me)){listen();loadDecks();update()}else{S=null}}}).catch(()=>{});
+</script></body></html>

@@ -191,7 +191,7 @@ const card=([r,s],on)=>`<span class="k ${on?'on':''} ${s===1||s===2?'r':''}">${(
 /* ---------- ekran ---------- */
 const btn=(a,label,v='',off)=>`<button data-a="${a}" data-v="${v}" ${off?'disabled':''}>${label}</button>`;
 const inp=(id,ph,val='')=>`<input id="${id}" placeholder="${ph}" value="${esc(val)}">`;
-function lobby(){return `<div class="c">${inp('name','Adın')}<br>${inp('db','Firebase adresi',db)}</div>
+function lobby(){return `<div class="c"><a href="kafa.html" style="color:#f2c14e;font-weight:700">🎭 Kafamda Ne Var oyununa geç →</a></div><div class="c">${inp('name','Adın')}<br>${inp('db','Firebase adresi',db)}</div>
 <div class="c">${inp('code','Oda kodu',room)}${btn('join','Odaya gir')}</div>
 <div class="c"><b>Yeni oda</b><br>Başlangıç ${inp('start','','1000')}<br>Küçük kör ${inp('sb','','5')}<br>Büyük kör ${inp('bb','','10')}<br>Faiz kaç elde bir ${inp('every','','5')}<br>${btn('create','Oda kur')}</div>`}
 let pick=null,pos={},last={};
