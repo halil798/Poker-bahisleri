@@ -88,6 +88,31 @@ function pay(){
  S.msg='Pot dağıtıldı';end();
 }
 
+/* ---------- ses ---------- */
+let ac=null,lastPot=null,mute=store('mute')==='1';
+function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function chip(){
+ if(mute||!ac)return;
+ [[0,3100],[.05,4200],[.11,3500]].forEach(([d,f])=>[1,1.47].forEach(m=>{
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;
+  o.type='triangle';o.frequency.value=f*m;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.08)}));
+}
+
+/* ---------- çıkış / yönetim ---------- */
+function exit(msg){
+ if(es)es.close();es=null;S=null;room='';sel={};lastPot=null;tab='masa';store('oda','');
+ history.replaceState(null,'',location.pathname);render();if(msg)alert(msg);
+}
+function remove(id){
+ const i=S.players.findIndex(p=>p.id===id);if(i<0)return;
+ S.loans.forEach(l=>{if(l.from===id||l.to===id){l.st='done';l.gone=true}});
+ S.loans=S.loans.filter(l=>!l.gone);
+ S.players.splice(i,1);if(i<=S.dealer)S.dealer--;
+ if(S.host===id&&S.players.length)S.host=S.players[0].id;
+ S.hist=[];
+}
+
 /* ---------- bağlantı ---------- */
 async function tx(fn){
  if(busy)return;busy=true;
@@ -95,7 +120,7 @@ async function tx(fn){
   const r=await fetch(url(),{headers:{'X-Firebase-ETag':'true'}});
   if(!r.ok)throw Error('kod '+r.status);
   const tag=r.headers.get('ETag'),v=await r.json();
-  if(!v){alert('Oda bulunamadı');break}
+  if(!v){exit('Oda bulunamadı');break}
   S=JSON.parse(v);const err=fn();
   if(err){alert(err);S=JSON.parse(v);break}
   const w=await fetch(url(),{method:'PUT',headers:{'if-match':tag},body:JSON.stringify(JSON.stringify(S))});
@@ -106,7 +131,7 @@ async function tx(fn){
 }
 function listen(){
  if(es)es.close();es=new EventSource(url());
- es.addEventListener('put',e=>{const d=JSON.parse(e.data);if(d.path==='/'&&d.data){S=JSON.parse(d.data);render()}});
+ es.addEventListener('put',e=>{const d=JSON.parse(e.data);if(d.path!=='/')return;if(d.data){S=JSON.parse(d.data);render()}else exit('Oda kapatıldı')});
 }
 const player=name=>({id:me,name,chips:S.cfg.start,bought:S.cfg.start,bet:0,total:0,folded:true,allin:false,acted:false});
 async function enter(create){
@@ -122,6 +147,7 @@ async function enter(create){
   const w=await fetch(url(),{method:'PUT',body:JSON.stringify(JSON.stringify(S))}).catch(()=>({}));
   if(!w.ok)return alert('Oda kurulamadı. Adresi ve Firebase kurallarını kontrol et.');
  }else await tx(()=>{const old=S.players.find(p=>p.name===name);
+  if((S.banned||[]).some(b=>b.id===me||b.name===name.toLowerCase()))return 'Bu odadan engellendin';
   if(P(me))return;
   if(old){if(S.host===old.id)S.host=me;S.loans.forEach(l=>{if(l.from===old.id)l.from=me;if(l.to===old.id)l.to=me});old.id=me;S.hist=[]}
   else{S.players.push(player(name));S.hist=[]}});
@@ -160,7 +186,8 @@ function table(){
  let h=`<div class="c">Oda <b>${room}</b> ${btn('invite','Davet linki')}<br>El ${S.hand} · <b>${names[S.stage]}</b><br>Pot: <b>${S.players.reduce((a,q)=>a+q.total,0)}</b> <small>${esc(S.msg)}</small></div>`;
  S.players.forEach((q,i)=>{h+=`<div class="c ${playing&&i===S.turn?'turn':''}">${i===S.dealer?'Ⓓ ':''}<b>${esc(q.name)}</b>${q.id===me?' (sen)':''}: ${q.chips}
  <small>${q.bet?' · bahis '+q.bet:''}${S.stage&&q.folded?' · pas':''}${q.allin&&S.stage?' · REST':''}</small>
- ${host()&&!S.stage&&i?btn('up','↑',i):''}</div>`});
+ ${host()&&!S.stage?`<br>${i?btn('up','↑',i):''}${inp('m'+q.id,'Para',q.chips)}${btn('money','Parayı ayarla',q.id)}${q.id!==me?btn('kick','At',q.id)+btn('ban','Engelle',q.id):''}`:''}</div>`});
+ if(host())(S.banned||[]).forEach(b=>h+=btn('unban','Engeli kaldır: '+esc(b.name),b.id));
  if(playing&&(p.id===me||host())){
   const call=Math.min(S.cur-p.bet,p.chips);
   h+=`<div class="c">Sıra: <b>${esc(p.name)}</b><br>${btn('fold','Pas')}${btn('call',call?'Eşitle '+call:'Çek')}${btn('allin','Rest '+p.chips,'',p.acted&&p.chips>call)}<br>
@@ -169,7 +196,7 @@ function table(){
  if(S.stage===5){h+=pots().map((x,i)=>`<div class="c">Pot ${i+1}: <b>${x.amt}</b><br>${x.who.map(id=>x.who.length===1?nm(id)+' (tek hak sahibi)':host()?btn('win',(sel[i+':'+id]?'✓ ':'')+nm(id),i+':'+id):nm(id)).join(' ')}</div>`).join('');
   if(host())h+=btn('pay','Parayı dağıt')}
  if(host()){if(!S.stage)h+=btn('deal','Yeni el başlat');if(S.hist.length)h+=btn('undo','Geri al')}
- return h;
+ return h+`<div class="c">${btn('sound',mute?'Ses: Kapalı':'Ses: Açık')}${btn('leave','Odadan çık')}${host()?btn('close','Odayı kapat'):''}</div>`;
 }
 function bank(){
  const idle=!S.stage,c=S.cfg;
@@ -199,10 +226,12 @@ function render(){
   h=btn('new','Başka örnek')+HANDS.map((x,i)=>`<div class="c"><b>${i+1}. ${x[0]}</b><br><small>${x[1]}</small><br>${examples[i].map((c,k)=>card(c,k<x[2])).join('')}</div>`).join('')}
  else h=S&&P(me)?(tab==='masa'?table():bank()):lobby();
  $('app').innerHTML=h;
+ if(S){const pot=S.players.reduce((a,p)=>a+p.total,0);if(lastPot!==null&&pot>lastPot)chip();lastPot=pot}
  for(const k in keep)if($(k))$(k).value=keep[k];
  if(f&&$(f))$(f).focus();
 }
 document.addEventListener('click',e=>{
+ unlock();
  const b=e.target.closest('button');if(!b)return;
  const a=b.dataset.a,v=b.dataset.v,val=id=>Math.floor(+($(id)||{}).value);
  if(a==='tab'){tab=v;return render()}
@@ -211,6 +240,17 @@ document.addEventListener('click',e=>{
  if(a==='win'){sel[v]=!sel[v];return render()}
  if(a==='invite'){const l=location.href.split('#')[0]+'#db='+encodeURIComponent(db)+'&oda='+room;
   return navigator.share?navigator.share({url:l}).catch(()=>{}):prompt('Linki kopyala',l)}
+ if(a==='sound'){mute=!mute;store('mute',mute?'1':'0');chip();return render()}
+ if(a==='close'){if(!confirm('Oda herkes için kapatılsın mı?'))return;
+  return fetch(url(),{method:'DELETE'}).then(r=>{if(!r.ok)throw 0;if(S)exit('Oda kapatıldı')}).catch(()=>alert('Oda kapatılamadı'))}
+ if(a==='leave'){if(S.stage)return alert('El bitince çıkabilirsin');if(!confirm('Odadan çıkılsın mı? Borçların silinir.'))return;
+  if(S.players.length===1)return fetch(url(),{method:'DELETE'}).then(()=>{if(S)exit()});
+  return tx(()=>{if(S.stage)return 'El bitince çıkabilirsin';remove(me)}).then(()=>{if(S&&!P(me))exit()})}
+ if(a==='kick'||a==='ban'){const q=P(v);if(!confirm(q.name+(a==='ban'?' engellensin mi?':' atılsın mı?')))return;
+  return tx(()=>{if(S.stage)return 'El bitince yapılabilir';const q=P(v);if(!q)return;
+   if(a==='ban')(S.banned=S.banned||[]).push({id:q.id,name:q.name.toLowerCase()});remove(v)})}
+ if(a==='unban')return tx(()=>{S.banned=S.banned.filter(x=>x.id!==v)});
+ if(a==='money'){const n=val('m'+v);return tx(()=>{const q=P(v);if(S.stage||!q)return 'El bitince yapılabilir';if(!(n>=0))return 'Geçersiz miktar';q.bought+=n-q.chips;q.chips=n;S.hist=[]})}
  const hand=S.hand,turn=S.turn,stage=S.stage,cur=S.cur,x=+v,loan=S.loans[x],to=val('to'),amt=val('amt'),from=($('from')||{}).value,r=+($('r'+v)||{}).value,paid=val('p'+v),rate=+($('rate')||{}).value,max=val('max'),ev=val('ev');
  const same=()=>S.hand===hand&&S.turn===turn&&S.stage===stage&&S.cur===cur;
  const L=()=>{const l=S.loans[x];return l&&l.st===loan.st&&l.to===loan.to?l:null};
