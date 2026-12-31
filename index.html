@@ -9,6 +9,15 @@ input,select{background:#fff;color:#111;width:9em}
 .c{background:#ffffff18;border-radius:12px;padding:10px;margin:8px 0}.turn{outline:3px solid #f2c14e}
 .k{display:inline-block;background:#fff;color:#111;border-radius:6px;padding:8px 6px;margin:2px;min-width:30px;text-align:center;opacity:.45}
 .k.on{opacity:1;outline:3px solid #f2c14e}.r{color:#c62828}nav button{width:31%}small{opacity:.75}
+
+.masa{position:relative;height:max(470px,66vh);margin:6px 0}
+.felt{position:absolute;inset:8% 11%;border-radius:50%/38%;background:radial-gradient(#1f8a5b,#0d5236);border:12px solid #6b3f1d;box-shadow:0 6px 18px #000a,inset 0 0 20px #0008}
+.orta{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:42%}
+.seat{position:absolute;transform:translate(-50%,-50%);width:86px;margin:0;padding:5px 2px;background:#1c1c1c;color:#fff;border:2px solid #777;font-size:13px;line-height:1.3;overflow:hidden}
+.seat.turn{border-color:#f2c14e;outline:0;box-shadow:0 0 14px 5px #f2c14e}.seat.out{opacity:.45}
+.bet,.fly{position:absolute;transform:translate(-50%,-50%);background:#c62828;border:3px dashed #fff;border-radius:20px;padding:1px 6px;font-size:12px;font-weight:700}
+.fly{width:14px;height:14px;padding:0}
+.bar{position:sticky;bottom:0;background:#0a2a1f;border-radius:12px;padding:6px;text-align:center}
 </style></head><body>
 <nav><button data-a="tab" data-v="masa">Masa</button><button data-a="tab" data-v="banka">Banka</button><button data-a="tab" data-v="eller">Eller</button></nav>
 <div id="app"></div>
@@ -90,9 +99,12 @@ function pay(){
 
 /* ---------- ses ---------- */
 let ac=null,lastPot=null,mute=store('mute')==='1';
-function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+let buf=null,src=null;
+function unlock(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
+ fetch('cip.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>ac.decodeAudioData(a,b=>buf=b)).catch(()=>{})}ac.resume()}catch(e){}}
 function chip(){
  if(mute||!ac)return;
+ if(buf){try{if(src)src.stop()}catch(e){}src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);src.start(0,0,2);return}
  [[0,3100],[.05,4200],[.11,3500]].forEach(([d,f])=>[1,1.47].forEach(m=>{
   const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;
   o.type='triangle';o.frequency.value=f*m;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);
@@ -149,6 +161,7 @@ async function enter(create){
  }else await tx(()=>{const old=S.players.find(p=>p.name===name);
   if((S.banned||[]).some(b=>b.id===me||b.name===name.toLowerCase()))return 'Bu odadan engellendin';
   if(P(me))return;
+  if(!old&&S.players.length>=8)return 'Masa dolu';
   if(old){if(S.host===old.id)S.host=me;S.loans.forEach(l=>{if(l.from===old.id)l.from=me;if(l.to===old.id)l.to=me});old.id=me;S.hist=[]}
   else{S.players.push(player(name));S.hist=[]}});
  listen();render();
@@ -181,22 +194,44 @@ const inp=(id,ph,val='')=>`<input id="${id}" placeholder="${ph}" value="${esc(va
 function lobby(){return `<div class="c">${inp('name','Adın')}<br>${inp('db','Firebase adresi',db)}</div>
 <div class="c">${inp('code','Oda kodu',room)}${btn('join','Odaya gir')}</div>
 <div class="c"><b>Yeni oda</b><br>Başlangıç ${inp('start','','1000')}<br>Küçük kör ${inp('sb','','5')}<br>Büyük kör ${inp('bb','','10')}<br>Faiz kaç elde bir ${inp('every','','5')}<br>${btn('create','Oda kur')}</div>`}
+let pick=null,pos={},last={};
 function table(){
- const playing=S.stage>0&&S.stage<5,p=S.players[S.turn];
- let h=`<div class="c">Oda <b>${room}</b> ${btn('invite','Davet linki')}<br>El ${S.hand} · <b>${names[S.stage]}</b><br>Pot: <b>${S.players.reduce((a,q)=>a+q.total,0)}</b> <small>${esc(S.msg)}</small></div>`;
- S.players.forEach((q,i)=>{h+=`<div class="c ${playing&&i===S.turn?'turn':''}">${i===S.dealer?'Ⓓ ':''}<b>${esc(q.name)}</b>${q.id===me?' (sen)':''}: ${q.chips}
- <small>${q.bet?' · bahis '+q.bet:''}${S.stage&&q.folded?' · pas':''}${q.allin&&S.stage?' · REST':''}</small>
- ${host()&&!S.stage?`<br>${i?btn('up','↑',i):''}${inp('m'+q.id,'Para',q.chips)}${btn('money','Parayı ayarla',q.id)}${q.id!==me?btn('kick','At',q.id)+btn('ban','Engelle',q.id):''}`:''}</div>`});
- if(host())(S.banned||[]).forEach(b=>h+=btn('unban','Engeli kaldır: '+esc(b.name),b.id));
+ const playing=S.stage>0&&S.stage<5,p=S.players[S.turn],n=S.players.length,my=S.players.findIndex(q=>q.id===me);
+ let h=`<div class="c">Oda <b>${room}</b> · El ${S.hand} ${btn('invite','Davet linki')}</div><div class="masa"><div class="felt"></div>
+ <div class="orta"><b>${names[S.stage]}</b><br>POT<br><span style="font-size:30px;font-weight:700">${S.players.reduce((a,q)=>a+q.total,0)}</span><br><small>${esc(S.msg)}</small></div>`;
+ pos={};
+ S.players.forEach((q,i)=>{
+  const t=Math.PI/2+((i-my+n)%n)*2*Math.PI/n,x=50+37*Math.cos(t),y=50+43*Math.sin(t);
+  pos[q.id]=[x,y];
+  h+=`<button class="seat ${playing&&i===S.turn?'turn':''} ${S.stage&&q.folded?'out':''}" style="left:${x}%;top:${y}%" data-a="seat" data-v="${q.id}">${i===S.dealer?'Ⓓ ':''}${esc(q.name.slice(0,9))}<br><b>${q.chips}</b>${S.stage&&q.folded?'<br>çekildi':q.allin&&S.stage?'<br>REST':''}</button>`;
+  if(q.bet)h+=`<span class="bet" style="left:${50+(x-50)*.6}%;top:${50+(y-50)*.66}%">${q.bet}</span>`;
+ });
+ h+='</div>';
+ const i=S.players.findIndex(q=>q.id===pick),q=S.players[i];
+ if(host()&&q&&!S.stage)h+=`<div class="c"><b>${esc(q.name)}</b><br>${inp('m'+q.id,'Para',q.chips)}${btn('money','Parayı ayarla',q.id)}${i?btn('up','Sırada öne al',i):''}${q.id!==me?btn('kick','At',q.id)+btn('ban','Engelle',q.id):''}</div>`;
+ else if(host()&&!S.stage)h+='<small>Oyuncuyu yönetmek için koltuğuna dokun.</small>';
+ if(S.stage===5){h+=pots().map((x,i)=>`<div class="c">Pot ${i+1}: <b>${x.amt}</b><br>${x.who.map(id=>x.who.length===1?nm(id)+' (tek hak sahibi)':host()?btn('win',(sel[i+':'+id]?'✓ ':'')+nm(id),i+':'+id):nm(id)).join(' ')}</div>`).join('')}
+ let bar='';
  if(playing&&(p.id===me||host())){
   const call=Math.min(S.cur-p.bet,p.chips);
-  h+=`<div class="c">Sıra: <b>${esc(p.name)}</b><br>${btn('fold','Pas')}${btn('call',call?'Eşitle '+call:'Çek')}${btn('allin','Rest '+p.chips,'',p.acted&&p.chips>call)}<br>
-  ${inp('to','Toplam bahis',Math.min(S.cur+S.min,p.bet+p.chips))}${btn('raise',S.cur?'Artır':'Bahis yap','',p.acted||p.bet+p.chips<=S.cur)}</div>`;
+  bar+=`Sıra: <b>${esc(p.name)}</b><br>${btn('fold','Çekil')}${btn('call',call?'Eşitle '+call:'Pas')}${btn('allin','Rest '+p.chips,'',p.acted&&p.chips>call)}<br>
+  ${inp('to','Toplam bahis',Math.min(S.cur+S.min,p.bet+p.chips))}${btn('raise',S.cur?'Artır':'Bahis yap','',p.acted||p.bet+p.chips<=S.cur)}`;
  }
- if(S.stage===5){h+=pots().map((x,i)=>`<div class="c">Pot ${i+1}: <b>${x.amt}</b><br>${x.who.map(id=>x.who.length===1?nm(id)+' (tek hak sahibi)':host()?btn('win',(sel[i+':'+id]?'✓ ':'')+nm(id),i+':'+id):nm(id)).join(' ')}</div>`).join('');
-  if(host())h+=btn('pay','Parayı dağıt')}
- if(host()){if(!S.stage)h+=btn('deal','Yeni el başlat');if(S.hist.length)h+=btn('undo','Geri al')}
+ if(host()){if(S.stage===5)bar+=btn('pay','Parayı dağıt');if(!S.stage)bar+=btn('deal','Yeni el başlat');if(S.hist.length)bar+=btn('undo','Geri al')}
+ if(bar)h+=`<div class="bar">${bar}</div>`;
+ h+=(host()?(S.banned||[]).map(b=>btn('unban','Engeli kaldır: '+esc(b.name),b.id)).join(''):'');
  return h+`<div class="c">${btn('sound',mute?'Ses: Kapalı':'Ses: Açık')}${btn('leave','Odadan çık')}${host()?btn('close','Odayı kapat'):''}</div>`;
+}
+function fly(){
+ const m=document.querySelector('.masa');
+ S.players.forEach(q=>{
+  if(m&&pos[q.id]&&q.id in last&&q.total>last[q.id]){
+   const c=document.createElement('span');c.className='fly';m.append(c);
+   const[x,y]=pos[q.id];
+   if(c.animate)c.animate([{left:x+'%',top:y+'%'},{left:'50%',top:'50%'}],{duration:600,easing:'ease-in',fill:'forwards'}).onfinish=()=>c.remove();else c.remove();
+  }
+  last[q.id]=q.total;
+ });
 }
 function bank(){
  const idle=!S.stage,c=S.cfg;
@@ -226,7 +261,7 @@ function render(){
   h=btn('new','Başka örnek')+HANDS.map((x,i)=>`<div class="c"><b>${i+1}. ${x[0]}</b><br><small>${x[1]}</small><br>${examples[i].map((c,k)=>card(c,k<x[2])).join('')}</div>`).join('')}
  else h=S&&P(me)?(tab==='masa'?table():bank()):lobby();
  $('app').innerHTML=h;
- if(S){const pot=S.players.reduce((a,p)=>a+p.total,0);if(lastPot!==null&&pot>lastPot)chip();lastPot=pot}
+ if(S){const pot=S.players.reduce((a,p)=>a+p.total,0);if(lastPot!==null&&pot>lastPot)chip();lastPot=pot;fly()}
  for(const k in keep)if($(k))$(k).value=keep[k];
  if(f&&$(f))$(f).focus();
 }
@@ -240,6 +275,7 @@ document.addEventListener('click',e=>{
  if(a==='win'){sel[v]=!sel[v];return render()}
  if(a==='invite'){const l=location.href.split('#')[0]+'#db='+encodeURIComponent(db)+'&oda='+room;
   return navigator.share?navigator.share({url:l}).catch(()=>{}):prompt('Linki kopyala',l)}
+ if(a==='seat'){pick=v;return render()}
  if(a==='sound'){mute=!mute;store('mute',mute?'1':'0');chip();return render()}
  if(a==='close'){if(!confirm('Oda herkes için kapatılsın mı?'))return;
   return fetch(url(),{method:'DELETE'}).then(r=>{if(!r.ok)throw 0;if(S)exit('Oda kapatıldı')}).catch(()=>alert('Oda kapatılamadı'))}
